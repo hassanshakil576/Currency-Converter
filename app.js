@@ -1,15 +1,16 @@
 import countryList from "./codes.js";
-const BASE_URL = "https://cdn.jsdelivr.net/gh/fawazahmed0/currency-api@1/latest/currencies/usd/pkr.json";
+const BASE_URL = "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies";
 const dropdowns = document.querySelectorAll(".dropdown select");
-// console.log(dropdowns);
-
-
+const btn = document.querySelector("#btn");
+const fromCurr = document.querySelector(".from select");
+const toCurr = document.querySelector(".to select");
+const msg = document.querySelector(".msg");
 
 
 dropdowns.forEach((item) => {
-    // console.log(item.name);
+    // console.log(item);
     for (let currCode in countryList) {
-        // console.log(key, countryList[key]);
+        // console.log(currCode, countryList[currCode]);
         let newoption = document.createElement("option");
         newoption.innerHTML = currCode;
         if (item.name === "from" && currCode === "USD") {
@@ -26,7 +27,7 @@ dropdowns.forEach((item) => {
 })
 
 const updateFlag = (element) => {
-    console.log(element);
+    // console.log(element.value);
     let currCode = element.value;
     let countryCode = countryList[currCode]
     // console.log(countryCode);
@@ -34,3 +35,22 @@ const updateFlag = (element) => {
     img.src = `https://flagsapi.com/${countryCode}/flat/64.png`
 }
 
+btn.addEventListener("click", async (e) => {
+    e.preventDefault();
+    let amount = document.querySelector("#amount");
+    let amtVal = amount.value;
+    if (amtVal < 1 || amtVal === "") {
+        amtVal = 1;
+        amount.value = "1";
+    }
+    // console.log(amtVal);
+    // console.log(fromCurr.value);
+    const URL = `${BASE_URL}/${fromCurr.value.toLowerCase()}.json`;
+    let response = await fetch(URL);
+    let data = await response.json();
+    let rate = data[fromCurr.value.toLowerCase()][toCurr.value.toLowerCase()];
+    let finalAmount = amtVal * rate;
+    // console.log(finalAmount);
+    // console.log(rate);
+    msg.innerHTML = `${amtVal} ${fromCurr.value} = ${finalAmount.toFixed(2)} ${toCurr.value}`
+})
